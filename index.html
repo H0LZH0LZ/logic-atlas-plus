@@ -451,8 +451,6 @@ a.clink{color:inherit;text-decoration:underline;text-underline-offset:2px}.fam-t
 #nav select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:0 10px;margin-bottom:6px;border:1px solid var(--line);border-radius:var(--rad);background:var(--card2);color:var(--fg)}
 #shade{position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .25s}
 #shade.open{opacity:1;pointer-events:auto}
-#navClose{position:absolute;top:calc(env(safe-area-inset-top) + 3px);right:6px;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:var(--rad);background:transparent;color:var(--fg);font:22px/1 var(--sans);cursor:pointer}
-#navClose:hover{background:var(--hov)}
 /* Breite Bildschirme: Menü bleibt links stehen (mit ☰ einklappbar) */
 @media (min-width:1100px){
  #nav{transform:none;width:280px;z-index:20;top:calc(env(safe-area-inset-top) + 64px);padding-top:16px;transition:transform .25s ease,visibility 0s}
@@ -461,7 +459,7 @@ a.clink{color:inherit;text-decoration:underline;text-underline-offset:2px}.fam-t
  html.navoff main,html.navoff footer.copy{margin-left:0}
  main{margin-left:280px;max-width:none;padding:calc(80px + env(safe-area-inset-top)) 40px 40px}
  main>*:not(h1){max-width:900px;margin-left:auto;margin-right:auto}
- #shade,#navClose{display:none}
+ #shade{display:none}
  footer.copy{margin-left:280px}}
 /* Fußzeile */
 footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;padding:8px 16px calc(24px + env(safe-area-inset-bottom))}
@@ -474,13 +472,14 @@ h2.coll::before,.doc h3.coll::before{display:none!important}
 #allBtn:hover,h3.coll>.chall:hover,.chf:hover,.prbtn:hover{background:transparent!important;color:var(--fg)}
 .chf:hover::after,h2.coll:hover::after,.doc h3.coll:hover::after{border-color:var(--fg)}h2.coll:hover::after{background:var(--fg)}
 
+/* Handy: Menü schließt nur über den Menüknopf oben links (✕), wie auf allen Projektseiten */
+@media (max-width:1099.98px){#menuBtn{z-index:45}#nav{padding-top:calc(env(safe-area-inset-top) + 64px)}}
 </style>
 </head>
 <body>
 <div id="prog" aria-hidden="true"></div>
 <button id="menuBtn" aria-label="Menü / Menu" aria-controls="nav" aria-expanded="false">☰</button>
 <nav id="nav" aria-hidden="true">
- <button type="button" id="navClose" aria-label="Menü schließen / Close menu">✕</button>
  <div class="navopt"><label for="sLang"><span data-l="de">Sprache</span><span data-l="en">Language</span></label>
   <select id="sLang"><option value="de">Deutsch</option><option value="en">English</option></select></div>
  <div class="navopt"><label for="sTheme"><span data-l="de">Darstellung</span><span data-l="en">Appearance</span></label>
@@ -8394,7 +8393,7 @@ function menu(o){$('nav').classList.toggle('open',o);$('shade').classList.toggle
 wideNav.addEventListener('change',syncNav);syncNav();
 $('menuBtn').onclick=()=>{if(wideNav.matches){const off=root.classList.toggle('navoff');try{localStorage.setItem(KEY+'navoff',off?'1':'0')}catch(x){}syncNav()}
  else menu(!$('nav').classList.contains('open'))};
-$('shade').onclick=()=>menu(false);$('navClose').onclick=()=>{menu(false);$('menuBtn').focus()};
+$('shade').onclick=()=>menu(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
 
 // Abschnitte auf-/zuklappen (Überschrift antippen); Sprünge klappen das Ziel auf
@@ -8455,7 +8454,7 @@ const THEME={de:['Automatisch','Hell','Dunkel'],en:['Automatic','Light','Dark']}
  clkLabel()}
 function langTexts(){const en=root.lang==='en';window.clkLabel&&clkLabel();[...$('sTheme').options].forEach((o,i)=>o.textContent=THEME[en?'en':'de'][i]);
  $('q').placeholder=en?'Number or function, e.g. 74595 or NAND':'Nummer oder Funktion, z. B. 74595 oder NAND';$('q').setAttribute('aria-label',en?'Find a chip':'Chip suchen');
- $('menuBtn').setAttribute('aria-label',en?'Menu':'Menü');$('navClose').setAttribute('aria-label',en?'Close menu':'Menü schließen');allLabel()}
+ $('menuBtn').setAttribute('aria-label',en?'Menu':'Menü');allLabel()}
 $('sLang').value=root.lang;langTexts();
 // Sprachwechsel ohne Springen: ein in beiden Sprachen sichtbares Element oben im Bild bleibt an seiner Stelle
 function keepView(fn){const hb=$('h1')?.getBoundingClientRect().bottom||64,m=document.querySelector('main').getBoundingClientRect();
@@ -8801,7 +8800,7 @@ const snap=(v,list,k=0)=>{if(!(v>0))return v;const d=list[0]>=100?100:10;let e=M
 // ───────────── Neue Version automatisch laden: build.py schreibt den Inhalts-Hash in BUILD und in version.json. Die Seite fragt
 // regelmäßig (und beim Zurückkehren in den Tab) nach; ist eine neue Version online, merkt sie sich die Leseposition (oberstes sichtbares
 // Element mit id und dessen Abstand), lädt neu und springt nach dem Laden wieder an dieselbe Stelle.
-{const BUILD="8e8fcb38247c",RKEY=KEY+"restore",hdr=()=>document.querySelector("h1")?.getBoundingClientRect().bottom||0;
+{const BUILD="62434bf6a0b6",RKEY=KEY+"restore",hdr=()=>document.querySelector("h1")?.getBoundingClientRect().bottom||0;
  const anchor=()=>{const lim=hdr()+4;let best=null;
    for(const e of document.querySelectorAll("article.chip[id],h2[id],h3[id],.xcalc[id],.grp[id]")){if(!e.offsetParent)continue;const r=e.getBoundingClientRect();
      if(r.bottom>lim){best={id:e.id,off:r.top};break}}return best};

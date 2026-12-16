@@ -1,7 +1,7 @@
 # CLAUDE.md – LogicAtlas+
 
 Nachschlagewerk für klassische Chips und Bauelemente (Name auf der Seite: „LogicAtlas+“, ohne Versionsnummer): Anschlussbild (Draufsicht) mit Innenschaltung, zweisprachig DE/EN,
-mit Live-Simulation. Live: https://h0lzh0lz.github.io/LogicAtlas/ (GitHub Pages über `.github/workflows/pages.yml`).
+mit Live-Simulation. Live: https://h0lzh0lz.github.io/logic-atlas-plus/ (GitHub Pages über `.github/workflows/pages.yml`).
 
 ## Aufbau
 | Datei | Inhalt |
@@ -88,8 +88,8 @@ Nach jeder Änderung in `src/`: `python3 src/build.py`, dann `index.html` und `v
   (`python3 -m http.server`, Playwright mit `/usr/bin/google-chrome`) ohne Konsolenfehler; neue/geänderte
   Schaltbilder per Screenshot ansehen. `python3 tools/schaltbild_check.py` muss „0 Knicke, 0 Überlappungen“
   in beiden Sprachen melden.
-- Nach dem Push den Pages-Lauf prüfen: `https://api.github.com/repos/H0LZH0LZ/LogicAtlas/actions/runs?per_page=1`.
-- Sobald der Pages-Lauf erfolgreich ist (Änderung auf https://h0lzh0lz.github.io/LogicAtlas/ sichtbar): **Benachrichtigung
+- Nach dem Push den Pages-Lauf prüfen: `https://api.github.com/repos/H0LZH0LZ/logic-atlas-plus/actions/runs?per_page=1`.
+- Sobald der Pages-Lauf erfolgreich ist (Änderung auf https://h0lzh0lz.github.io/logic-atlas-plus/ sichtbar): **Benachrichtigung
   an den Nutzer schicken** (PushNotification), kurz was jetzt live ist. Schlägt der Lauf fehl, ebenfalls melden.
 
 ## Nächtliche Aufgabe: fünf Datenblätter pro Nacht

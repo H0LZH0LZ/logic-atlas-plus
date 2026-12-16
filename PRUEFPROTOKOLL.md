@@ -606,3 +606,13 @@ Alle Pinbilder (und Block-/Logikbilder) als Bild gerendert und angesehen; Text u
 - CoreMark-Werte aus den Espressif-Datenblättern (Abschnitt Features/CPU): ESP32-C3 483,27 (1 Kern 160 MHz), ESP32-C6 496,66 (160 MHz), ESP32-S2 542,80 (1 Kern 240 MHz), ESP32-C5 820,19 (240 MHz), ESP32 1079,96 (2 Kerne 240 MHz), ESP32-S3 1329,92 (2 Kerne 240 MHz).
 - Korrektur: ESP32-S2-LCD-0.96 vor ESP32-C5-WIFI6-KIT gestellt (stand dahinter). Übrige Reihenfolge stimmt: C3 SuperMini, C6-LCD-1.47, S2-LCD-0.96, C5-WIFI6-KIT, ESP32-DevKitC, LILYGO T-Display, ESP32-S3-LCD-1.47, LILYGO T-Display-S3, ESP32-S3-Touch-LCD-1.69 (Boards mit gleichem Chip in bisheriger Folge). ESP8266-Boards (gleicher Chip) unverändert.
 - Nachtrag: Bei gleichem Chip nach Displaygröße (Wunsch des Nutzers, in CLAUDE.md festgehalten): ESP32 – DevKitC (ohne Display), LILYGO T-Display (1,14″); ESP32-S3 – S3-LCD-1.47 (1,47″), S3-Touch-LCD-1.69 (1,69″), LILYGO T-Display-S3 (1,9″). Touch-LCD-1.69 dafür vor T-Display-S3 gestellt.
+
+## 2026-12-16 – Erster Abgleich der Simulation mit BetterSPICE (Wunsch des Nutzers)
+- Werkzeug `tools/spice_check/` (BetterSPICE `bspice` aus dem Quelltext gebaut, ngspice 42, onsemi-SPICE-Modelle; 2N2222/2N2907A aus den allgemeinen Modellen von BetterSPICE). 16 Bauteile, je 3 Arbeitspunkte in derselben Schaltung wie `SIM[id].f`.
+- **Stimmt gut:** Basisstrom überall ±9 %; Kollektorstrom in Sättigung ±5 %; 2N7002 Drainstrom ±1 % (UDS 6–21 % zu hoch); 1N5819 Strom ±2 %.
+- **Abweichungen (Modellgrenzen, noch nicht geändert):**
+  1. UCE in Sättigung zu klein bei mittlerem Strom: 2N3904 0,07 V statt 0,43 V (IC 58 mA, IB 1,2 mA), 2N2222 0,07 statt 0,38 V, BC547 0,06 statt 0,26 V, 2N3055 0,16 statt 0,41 V – unsere Sättigungskennlinie ist linear bis 2·UCE(sat) und hFE fällt im Modell nicht mit dem Strom.
+  2. Aktiver Bereich: IC weicht mit dem hFE ab (BC547 −14 %, 2N3904 +38 %, 2N2907 −31 %, BD140 −41 %, 2N3055 −20 %); TIP120/TIP125 −62…−64 %, weil `tr.hfe` = 1000 der Mindestwert laut Datenblatt ist, das onsemi-Modell typisch ≈ 2800.
+  3. 1N4148: UF zu niedrig (0,64 statt 0,75 V bei 1 mA, 0,91 statt 1,48 V bei 200 mA) – Bahnwiderstand fehlt im Modell.
+  4. 1N5819: UF 0,5 V bei 1 A nach Vishay-Datenblatt, onsemi-Modell 0,41 V – Datenblattwert bleibt.
+- Vorschläge an den Nutzer: Sättigung nach Ebers-Moll mit Abfall von hFE (Hochstrom-Knick), typisches statt Mindest-hFE beim TIP120/125, Bahnwiderstand bei Dioden aus einem zweiten Datenblattpunkt.

@@ -17,6 +17,7 @@ mit Live-Simulation. Live: https://h0lzh0lz.github.io/logic-atlas-plus/ (GitHub 
 | `src/app.js` | Abschnitte erzeugen, Menü, Auf-/Zuklappen, spy(), Sprache/Darstellung, Suche (Nummer und Funktion) |
 | `sw.js` | Service Worker für Offline-Nutzung (Seite netzwerk-zuerst, Schriften aus dem Speicher, `version.json` nie gecacht); der Pages-Workflow kopiert ihn mit |
 | `src/build.py` | `python3 src/build.py` → schreibt `index.html` und `version.json` (Inhalts-Hash; die Seite prüft ihn jede Minute und beim Zurückkehren in den Tab, lädt bei neuer Version selbst neu und springt an dieselbe Stelle) |
+| `tools/spice_check/` | Abgleich der analogen Simulation (Transistoren, MOSFETs, Dioden) mit BetterSPICE/ngspice und Herstellermodellen, Anleitung in `README.md` dort |
 | `tools/schaltbild_check.py` | Prüft alle Schaltbilder (DE/EN) auf Mini-Knicke, übereinanderliegende Leitungen, Leitungen durch Pinbeschriftungen und überlappende Texte |
 | `PRUEFPROTOKOLL.md` | Ein Eintrag pro Prüfung bzw. neuem Chip |
 

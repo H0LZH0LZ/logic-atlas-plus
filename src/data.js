@@ -10,6 +10,8 @@
 // FAM (am Dateiende): Baureihe je Bauteil, einklappbare Tabelle unter der Beschreibung {h: Spaltenköpfe, r: Zeilen, n: Hinweis [de, en]};
 //    Zelle = Text oder [de, en]; die Zeile des Bauteils selbst wird hervorgehoben
 // PAIR (am Dateiende): Gegenstück NPN↔PNP / N↔P-Kanal, Zeile unter „Einsatz“
+// tr.sp (nur Simulation): Großsignal-Modellgrößen, an das SPICE-Modell des Herstellers angepasst (tools/spice_check/fit.py) – BJT {bf, ik, br, rc, va, vo},
+//    MOSFET {vth, k}, Diode {is, n, rs}; die übrigen tr-Werte bleiben Datenblattwerte
 // v: Prüfvermerk {n: Datenblatt (Hersteller, Typ, Dokumentnummer), q: URL, d: Datum JJJJ-MM-TT} – nur nach Abgleich aller Pins mit dem Datenblatt
 const SERIES = [
  {id:"ttl", n:1, de:"7400er-Logik (TTL/CMOS)", en:"7400-series logic (TTL/CMOS)",
@@ -2722,7 +2724,7 @@ const CHIPS = [
  u:["Buchstaben- und Textanzeigen, Laufschriften, Statusanzeigen mit Klartext, Retro-Geräte.","Letter and text displays, scrolling text, plain-text status displays, retro devices."]},
 {id:"BC547",v:{n:"onsemi BC546B, BC547A/B/C, BC548B/C (BC546/D Rev. 8)",q:"https://www.onsemi.com/download/data-sheet/pdf/bc546-d.pdf",d:"2026-12-03"},s:"mod",c:"bjt",pk:"TO-92",sym:"npn",
  p:"C|B|E",
- tr:{hfe:290,vbe:0.7,vsat:0.09,ic:0.1,vce:45,pd:0.625},
+ tr:{hfe:290,vbe:0.7,vsat:0.09,ic:0.1,vce:45,pd:0.625,sp:{bf:256,ik:0.0377,br:4.05,rc:8.89,va:20}},
  t:["NPN-Kleinsignaltransistor","NPN small-signal transistor"],
  d:["Europäischer Standard-Kleinsignaltransistor im TO-92: VCEO 45 V, IC 100 mA, 625 mW, rauscharm. Verstärkungsgruppen A/B/C: hFE typ. 180 / 290 / 520 bei 2 mA. Pinfolge C-B-E – anders als 2N3904 (E-B-C). SMD-Version BC847.",
     "European standard small-signal transistor in TO-92: VCEO 45 V, IC 100 mA, 625 mW, low noise. Gain groups A/B/C: hFE typ. 180 / 290 / 520 at 2 mA. Pinout C-B-E – unlike the 2N3904 (E-B-C). SMD version BC847."],
@@ -2739,7 +2741,7 @@ const CHIPS = [
  f:{1:"Kollektor§Collector",2:"Basis§Base",3:"Emitter§Emitter"}},
 {id:"2N3904",v:{n:"onsemi 2N3903, 2N3904 (2N3903/D Rev. 9)",q:"https://www.onsemi.com/download/data-sheet/pdf/2n3903-d.pdf",d:"2026-12-03"},s:"mod",c:"bjt",pk:"TO-92",sym:"npn",
  p:"E|B|C",
- tr:{hfe:150,vbe:0.7,vsat:0.1,ic:0.2,vce:40,pd:0.625},
+ tr:{hfe:150,vbe:0.7,vsat:0.1,ic:0.2,vce:40,pd:0.625,sp:{bf:134,ik:0.038,br:0.151,rc:2.72,va:113}},
  t:["NPN-Kleinsignaltransistor","NPN general-purpose transistor"],
  d:["Universeller NPN-Transistor im TO-92: VCEO 40 V, IC 200 mA, 625 mW, hFE 100–300 bei 10 mA, fT ≥ 300 MHz. Pinfolge E-B-C (flache Seite vorn, Beine unten). SMD-Version MMBT3904 (SOT-23, Aufdruck „1AM“).",
     "General-purpose NPN transistor in TO-92: VCEO 40 V, IC 200 mA, 625 mW, hFE 100–300 at 10 mA, fT ≥ 300 MHz. Pinout E-B-C (flat side facing you, leads down). SMD version MMBT3904 (SOT-23, marking “1AM”)."],
@@ -2748,7 +2750,7 @@ const CHIPS = [
  f:{1:"Emitter§Emitter",2:"Basis§Base",3:"Kollektor§Collector"}},
 {id:"2N3906",v:{n:"onsemi 2N3906 (2N3906/D Rev. 4)",q:"https://www.onsemi.com/download/data-sheet/pdf/2n3906-d.pdf",d:"2026-12-03"},s:"mod",c:"bjt",pk:"TO-92",sym:"pnp",
  p:"E|B|C",
- tr:{hfe:150,vbe:0.7,vsat:0.1,ic:0.2,vce:40,pd:0.625},
+ tr:{hfe:150,vbe:0.7,vsat:0.1,ic:0.2,vce:40,pd:0.625,sp:{bf:127,ik:0.0744,br:0.167,rc:2.34,va:59}},
  t:["PNP-Kleinsignaltransistor","PNP general-purpose transistor"],
  d:["Universeller PNP-Transistor im TO-92, Gegenstück zum 2N3904: VCEO −40 V, IC −200 mA, 625 mW, hFE 100–300 bei 10 mA, fT ≥ 250 MHz. Pinfolge E-B-C (flache Seite vorn, Beine unten). SMD-Version MMBT3906 (SOT-23, Aufdruck „2A“).",
     "General-purpose PNP transistor in TO-92, complement of the 2N3904: VCEO −40 V, IC −200 mA, 625 mW, hFE 100–300 at 10 mA, fT ≥ 250 MHz. Pinout E-B-C (flat side facing you, leads down). SMD version MMBT3906 (SOT-23, marking “2A”)."],
@@ -2757,7 +2759,7 @@ const CHIPS = [
  f:{1:"Emitter§Emitter",2:"Basis§Base",3:"Kollektor§Collector"}},
 {id:"2N2222",v:{n:"onsemi (Fairchild) PN2222A (PN2222A Rev. 1.1.0, 07/2014)",q:"https://www.onsemi.com/download/data-sheet/pdf/pn2222a-d.pdf",d:"2026-12-03"},s:"mod",c:"bjt",pk:"TO-92",sym:"npn",
  p:"E|B|C",
- tr:{hfe:150,vbe:0.7,vsat:0.1,ic:1.0,vce:40,pd:0.625},
+ tr:{hfe:150,vbe:0.7,vsat:0.1,ic:1.0,vce:40,pd:0.625,sp:{bf:180,ik:0.428,br:5.44,rc:1.04,va:60}},
  t:["NPN-Schalttransistor (PN2222A)","NPN switching transistor (PN2222A)"],
  d:["Klassischer NPN-Transistor für mittlere Ströme, hier als Plastikversion PN2222A im TO-92: VCEO 40 V, VCBO 75 V, IC bis 500 mA im Betrieb (Grenzwert 1 A), 625 mW, hFE 100–300 bei 150 mA, fT ≥ 300 MHz. Pinfolge E-B-C. Achtung: Das Original 2N2222A im Metallgehäuse TO-18 hat die Anschlüsse im Dreieck (von unten: E an der Nase, dann B, C), das Gehäuse liegt am Kollektor; der onsemi P2N2222A im TO-92 ist dagegen C-B-E belegt. SMD-Version MMBT2222A (SOT-23, Aufdruck „1P“).",
     "Classic medium-current NPN transistor, shown here as the plastic PN2222A in TO-92: VCEO 40 V, VCBO 75 V, IC up to 500 mA in operation (1 A absolute maximum), 625 mW, hFE 100–300 at 150 mA, fT ≥ 300 MHz. Pinout E-B-C. Note: the original 2N2222A in the TO-18 metal can has its leads in a triangle (from below: E next to the tab, then B, C) and the case is tied to the collector; onsemi's P2N2222A in TO-92 is pinned C-B-E instead. SMD version MMBT2222A (SOT-23, marking “1P”)."],
@@ -2766,7 +2768,7 @@ const CHIPS = [
  f:{1:"Emitter§Emitter",2:"Basis§Base",3:"Kollektor§Collector"}},
 {id:"2N2907",v:{n:"onsemi PN2907A (PN2907A/D Rev. 3)",q:"https://www.onsemi.com/download/data-sheet/pdf/pn2907a-d.pdf",d:"2026-12-04"},s:"mod",c:"bjt",pk:"TO-92",sym:"pnp",
  p:"E|B|C",
- tr:{hfe:150,vbe:0.7,vsat:0.4,ic:0.6,vce:60,pd:0.625},   // Beträge: hFE 100–300 @−150 mA (kein typ., Mitte angenommen); VCE(sat) max −0,4 V @−150 mA; IC −600 mA; PD 625 mW
+ tr:{hfe:150,vbe:0.7,vsat:0.4,ic:0.6,vce:60,pd:0.625,sp:{bf:226,ik:1.14,br:3.5,rc:0.735,va:102}},   // Beträge: hFE 100–300 @−150 mA (kein typ., Mitte angenommen); VCE(sat) max −0,4 V @−150 mA; IC −600 mA; PD 625 mW
  t:["PNP-Schalttransistor (PN2907A)","PNP switching transistor (PN2907A)"],
  d:["PNP-Gegenstück zum 2N2222, hier als Plastikversion PN2907A im TO-92: VCEO −60 V, IC −600 mA, 625 mW, hFE 100–300 bei −150 mA, VCE(sat) höchstens −0,4 V bei −150 mA, fT ≥ 200 MHz. Pinfolge E-B-C wie beim PN2222A. Das Original 2N2907A steckt im Metallgehäuse TO-18.",
     "PNP complement of the 2N2222, shown as the plastic PN2907A in TO-92: VCEO −60 V, IC −600 mA, 625 mW, hFE 100–300 at −150 mA, VCE(sat) at most −0.4 V at −150 mA, fT ≥ 200 MHz. Pinout E-B-C like the PN2222A. The original 2N2907A comes in the TO-18 metal can."],
@@ -2790,7 +2792,7 @@ const CHIPS = [
  f:{1:"Kollektor§Collector",2:"Basis§Base",3:"Emitter§Emitter"}},
 {id:"SS8050",v:{n:"onsemi SS8050 (SS8050/D Rev. 2)",q:"https://www.onsemi.com/download/data-sheet/pdf/ss8050-d.pdf",d:"2026-12-03"},s:"mod",c:"bjt",pk:"TO-92",sym:"npn",
  p:"E|B|C",
- tr:{hfe:180,vbe:0.65,vsat:0.3,ic:1.5,vce:25,pd:1},
+ tr:{hfe:180,vbe:0.65,vsat:0.3,ic:1.5,vce:25,pd:1,sp:{bf:190,ik:1.04,br:6.96,rc:0.264,va:25}},
  t:["NPN-Transistor 1,5 A","NPN transistor 1.5 A"],
  d:["NPN-Transistor für höhere Ströme im TO-92: VCEO 25 V, IC 1,5 A, 1 W, hFE 85–300 bei 100 mA (Gruppen B/C/D), VCE(sat) ≤ 0,5 V bei 800 mA. Pinfolge E-B-C. ursprünglich für 2-W-Gegentakt-Endstufen in Kofferradios.",
     "Higher-current NPN transistor in TO-92: VCEO 25 V, IC 1.5 A, 1 W, hFE 85–300 at 100 mA (groups B/C/D), VCE(sat) ≤ 0.5 V at 800 mA. Pinout E-B-C. originally for 2 W class-B push-pull output stages in portable radios."],
@@ -2799,7 +2801,7 @@ const CHIPS = [
  f:{1:"Emitter§Emitter",2:"Basis§Base",3:"Kollektor§Collector"}},
 {id:"SS8550",v:{n:"onsemi SS8550 (SS8550/D Rev. 3)",q:"https://www.onsemi.com/download/data-sheet/pdf/ss8550-d.pdf",d:"2026-12-03"},s:"mod",c:"bjt",pk:"TO-92",sym:"pnp",
  p:"E|B|C",
- tr:{hfe:160,vbe:0.66,vsat:0.28,ic:1.5,vce:25,pd:1},
+ tr:{hfe:160,vbe:0.66,vsat:0.28,ic:1.5,vce:25,pd:1,sp:{bf:171,ik:3.0,br:4.0,rc:1.04,va:46}},
  t:["PNP-Transistor 1,5 A","PNP transistor 1.5 A"],
  d:["PNP-Gegenstück zum SS8050 im TO-92: VCEO −25 V, IC −1,5 A, 1 W, hFE typ. 160 bei 100 mA (Gruppen C/D: 120–300), VCE(sat) typ. 0,28 V bei 800 mA. Pinfolge E-B-C.",
     "PNP complement of the SS8050 in TO-92: VCEO −25 V, IC −1.5 A, 1 W, hFE typ. 160 at 100 mA (groups C/D: 120–300), VCE(sat) typ. 0.28 V at 800 mA. Pinout E-B-C."],
@@ -2840,7 +2842,7 @@ const CHIPS = [
  f:{1:"Basis§Base",2:"Kollektor (auch Kühlfahne)§Collector (also the tab)",3:"Emitter§Emitter"}},
 {id:"BD139",v:{n:"onsemi BD135, 137, 139 (BD139/D Rev. 3)",q:"https://www.onsemi.com/download/data-sheet/pdf/bd139-d.pdf",d:"2026-12-03"},s:"mod",c:"bjt",pk:"TO-126",sym:"npn",
  p:"E|C|B",
- tr:{hfe:100,vbe:0.7,vsat:0.5,ic:1.5,vce:80,pd:12.5},   // hFE 40–250 @150 mA (Gruppen -10: 63–160, -16: 100–250); VBE(on) max 1 V @0,5 A; VCE(sat) max 0,5 V @0,5 A/50 mA; IC 1,5 A; PC 12,5 W @TC=25 °C
+ tr:{hfe:100,vbe:0.7,vsat:0.5,ic:1.5,vce:80,pd:12.5,sp:{bf:105,ik:0.402,br:50.0,rc:0.853,va:40}},   // hFE 40–250 @150 mA (Gruppen -10: 63–160, -16: 100–250); VBE(on) max 1 V @0,5 A; VCE(sat) max 0,5 V @0,5 A/50 mA; IC 1,5 A; PC 12,5 W @TC=25 °C
  t:["NPN-Transistor 80 V, 1,5 A (TO-126)","NPN transistor 80 V, 1.5 A (TO-126)"],
  d:["NPN-Mittelleistungstransistor im TO-126 (SOT-32): VCEO 80 V, IC 1,5 A (3 A Spitze), 12,5 W mit Kühlkörper (1,25 W ohne), hFE 40–250 bei 150 mA, in den Gruppen -10 (63–160) und -16 (100–250). Pinfolge E-C-B von der beschrifteten Seite; die Metallfläche auf der Rückseite liegt am Kollektor. ST zählt die Pins andersherum (1 = B, 3 = E), die Lage der Anschlüsse ist dieselbe.",
     "NPN medium-power transistor in TO-126 (SOT-32): VCEO 80 V, IC 1.5 A (3 A peak), 12.5 W with heat sink (1.25 W without), hFE 40–250 at 150 mA, in gain groups -10 (63–160) and -16 (100–250). Pinout E-C-B seen from the marked side; the metal back is connected to the collector. ST numbers the pins the other way round (1 = B, 3 = E); the physical order is the same."],
@@ -2848,7 +2850,7 @@ const CHIPS = [
  f:{1:"Emitter§Emitter",2:"Kollektor (auch Metallrücken)§Collector (also the metal back)",3:"Basis§Base"}},
 {id:"BD140",v:{n:"onsemi/Fairchild BD136/BD138/BD140 (Rev. 3, eingestellt)",q:"https://www.onsemi.com/download/data-sheet/pdf/bd140-d.pdf",d:"2026-12-03"},s:"mod",c:"bjt",pk:"TO-126",sym:"pnp",
  p:"E|C|B",
- tr:{hfe:100,vbe:0.7,vsat:0.5,ic:1.5,vce:80,pd:12.5},   // Beträge: hFE 40–250 @−150 mA (Gruppen -10: 63–160, -16: 100–250); VBE(on) max −1 V @−0,5 A; VCE(sat) max −0,5 V; IC −1,5 A; PC 12,5 W @TC=25 °C
+ tr:{hfe:100,vbe:0.7,vsat:0.5,ic:1.5,vce:80,pd:12.5,sp:{bf:139,ik:0.266,br:50.0,rc:0.994,va:20}},   // Beträge: hFE 40–250 @−150 mA (Gruppen -10: 63–160, -16: 100–250); VBE(on) max −1 V @−0,5 A; VCE(sat) max −0,5 V; IC −1,5 A; PC 12,5 W @TC=25 °C
  t:["PNP-Transistor −80 V, −1,5 A (TO-126)","PNP transistor −80 V, −1.5 A (TO-126)"],
  d:["PNP-Gegenstück zum BD139 im TO-126 (SOT-32): VCEO −80 V, IC −1,5 A (−3 A Spitze), 12,5 W mit Kühlkörper, hFE 40–250 bei −150 mA, Gruppen -10 und -16 wie beim BD139. Pinfolge E-C-B von der beschrifteten Seite; der Metallrücken liegt am Kollektor. Bei ST sind die Pins andersherum nummeriert (1 = B), die Lage ist dieselbe.",
     "PNP complement of the BD139 in TO-126 (SOT-32): VCEO −80 V, IC −1.5 A (−3 A peak), 12.5 W with heat sink, hFE 40–250 at −150 mA, gain groups -10 and -16 as for the BD139. Pinout E-C-B seen from the marked side; the metal back is the collector. ST numbers the pins the other way round (1 = B); the physical order is the same."],
@@ -2856,7 +2858,7 @@ const CHIPS = [
  f:{1:"Emitter§Emitter",2:"Kollektor (auch Metallrücken)§Collector (also the metal back)",3:"Basis§Base"}},
 {id:"TIP120",v:{n:"onsemi TIP120, TIP121, TIP122 (NPN); TIP125, TIP126, TIP127 (PNP) (TIP120/D Rev. 10)",q:"https://www.onsemi.com/download/data-sheet/pdf/tip120-d.pdf",d:"2026-12-03"},s:"mod",c:"bjt",pk:"TO-220",sym:"npn",
  p:"B|C|E",tab:"C",
- tr:{hfe:1000,vbe:1.4,vsat:1,ic:5,vce:60,pd:65},   // Darlington: hFE min 1000 @0,5 A und 3 A (typ. 2500 @4 A); VBE typ. ≈ 1,4 V @1 A (Bild 11), max 2,5 V @3 A; VCE(sat) typ. ≈ 1 V @1–2 A (Bild 10/11), max 2 V @3 A; IC 5 A; PD 65 W @TC=25 °C
+ tr:{hfe:1000,vbe:1.4,vsat:1,ic:5,vce:60,pd:65,sp:{bf:2905,ik:12.3,br:0.05,rc:0.126,va:20,vo:0.238}},   // Darlington: hFE min 1000 @0,5 A und 3 A (typ. 2500 @4 A); VBE typ. ≈ 1,4 V @1 A (Bild 11), max 2,5 V @3 A; VCE(sat) typ. ≈ 1 V @1–2 A (Bild 10/11), max 2 V @3 A; IC 5 A; PD 65 W @TC=25 °C
  t:["NPN-Darlington-Transistor 60 V, 5 A","NPN Darlington transistor 60 V, 5 A"],
  d:["Zwei NPN-Transistoren in Darlington-Schaltung im TO-220 mit eingebauten Basis-Emitter-Widerständen (≈ 8 kΩ und ≈ 120 Ω) und einer Diode von Emitter nach Kollektor: VCEO 60 V, IC 5 A (8 A Spitze), 65 W mit Kühlkörper, hFE mindestens 1000 (typ. 2500 bei 4 A). Durch die zwei Basis-Emitter-Strecken braucht die Basis etwa 1,4 V, gesättigt bleiben 1 bis 2 V an Kollektor-Emitter (max. 2 V bei 3 A). Kühlfahne = Kollektor. TIP121/TIP122 für 80/100 V.",
     "Two NPN transistors in a Darlington pair in TO-220 with built-in base-emitter resistors (≈ 8 kΩ and ≈ 120 Ω) and a diode from emitter to collector: VCEO 60 V, IC 5 A (8 A peak), 65 W with heat sink, hFE at least 1000 (typ. 2500 at 4 A). With two base-emitter junctions the base needs about 1.4 V, and 1 to 2 V remain across collector-emitter when saturated (max. 2 V at 3 A). Tab = collector. TIP121/TIP122 for 80/100 V."],
@@ -2864,7 +2866,7 @@ const CHIPS = [
  f:{1:"Basis§Base",2:"Kollektor (auch Kühlfahne)§Collector (also the tab)",3:"Emitter§Emitter"}},
 {id:"TIP125",v:{n:"onsemi TIP120, TIP121, TIP122 (NPN); TIP125, TIP126, TIP127 (PNP) (TIP120/D Rev. 10)",q:"https://www.onsemi.com/download/data-sheet/pdf/tip120-d.pdf",d:"2026-12-04"},s:"mod",c:"bjt",pk:"TO-220",sym:"pnp",
  p:"B|C|E",tab:"C",
- tr:{hfe:1000,vbe:1.4,vsat:1,ic:5,vce:60,pd:65},   // Beträge wie TIP120 (gemeinsames Datenblatt): hFE min 1000; VCE(sat) max 2 V @3 A; IC 5 A; PD 65 W @TC=25 °C
+ tr:{hfe:1000,vbe:1.4,vsat:1,ic:5,vce:60,pd:65,sp:{bf:2661,ik:15.7,br:0.05,rc:0.13,va:20,vo:0.197}},   // Beträge wie TIP120 (gemeinsames Datenblatt): hFE min 1000; VCE(sat) max 2 V @3 A; IC 5 A; PD 65 W @TC=25 °C
  t:["PNP-Darlington-Transistor −60 V, −5 A","PNP Darlington transistor −60 V, −5 A"],
  d:["PNP-Gegenstück zum TIP120 im TO-220, gleiches Datenblatt: Darlington mit eingebauten Basis-Emitter-Widerständen, VCEO −60 V, IC −5 A (−8 A Spitze), 65 W mit Kühlkörper, hFE mindestens 1000, VCE(sat) höchstens −2 V bei −3 A. Kühlfahne = Kollektor. TIP126/TIP127 für −80/−100 V.",
     "PNP complement of the TIP120 in TO-220, same data sheet: Darlington with built-in base-emitter resistors, VCEO −60 V, IC −5 A (−8 A peak), 65 W with heat sink, hFE at least 1000, VCE(sat) at most −2 V at −3 A. Tab = collector. TIP126/TIP127 for −80/−100 V."],
@@ -2872,7 +2874,7 @@ const CHIPS = [
  f:{1:"Basis§Base",2:"Kollektor (auch Kühlfahne)§Collector (also the tab)",3:"Emitter§Emitter"}},
 {id:"2N3055",v:{n:"onsemi 2N3055/MJ2955 (2N3055/D Rev. 7)",q:"https://www.onsemi.com/pdf/datasheet/2n3055-d.pdf",d:"2026-12-03"},s:"mod",c:"bjt",pk:"TO-3",sym:"npn",
  p:"B|E",tab:"C",
- tr:{hfe:50,vbe:1.0,vsat:0.25,ic:15,vce:60,pd:115},
+ tr:{hfe:50,vbe:1.0,vsat:0.25,ic:15,vce:60,pd:115,sp:{bf:113,ik:1.08,br:14.0,rc:0.0809,va:20}},
  t:["NPN-Leistungstransistor 60 V, 15 A","NPN power transistor 60 V, 15 A"],
  d:["Klassischer Silizium-Leistungstransistor im Metallgehäuse TO-3 (TO-204AA): VCEO 60 V, IC 15 A, 115 W bei 25 °C Gehäusetemperatur, hFE 20–70 bei 4 A, VCE(sat) max. 1,1 V bei 4 A, fT ≥ 2,5 MHz. Es gibt nur zwei Drahtanschlüsse (Basis, Emitter) – das Metallgehäuse selbst ist der Kollektor; bei Montage auf einem geerdeten Kühlkörper ist deshalb eine Glimmerscheibe mit Isolierbuchsen nötig. Komplementär: MJ2955.",
     "Classic silicon power transistor in the TO-3 metal can (TO-204AA): VCEO 60 V, IC 15 A, 115 W at 25 °C case temperature, hFE 20–70 at 4 A, VCE(sat) max. 1.1 V at 4 A, fT ≥ 2.5 MHz. There are only two wire leads (base, emitter) – the metal case itself is the collector, so mounting on a grounded heatsink needs a mica washer and insulating bushings. Complement: MJ2955."],
@@ -2880,7 +2882,7 @@ const CHIPS = [
  f:{1:"Basis§Base",2:"Emitter§Emitter"}},
 {id:"MJ2955",v:{n:"onsemi 2N3055/MJ2955 (2N3055/D Rev. 7)",q:"https://www.onsemi.com/pdf/datasheet/2n3055-d.pdf",d:"2026-12-03"},s:"mod",c:"bjt",pk:"TO-3",sym:"pnp",
  p:"B|E",tab:"C",
- tr:{hfe:50,vbe:1.0,vsat:0.4,ic:15,vce:60,pd:115},
+ tr:{hfe:50,vbe:1.0,vsat:0.4,ic:15,vce:60,pd:115,sp:{bf:96,ik:2.02,br:1.35,rc:0.0963,va:33}},
  t:["PNP-Leistungstransistor 60 V, 15 A","PNP power transistor 60 V, 15 A"],
  d:["PNP-Gegenstück zum 2N3055 im Metallgehäuse TO-3 (TO-204AA): VCEO 60 V, IC 15 A, 115 W bei 25 °C Gehäusetemperatur, hFE 20–70 bei 4 A. Nur Basis und Emitter sind Drähte – das Metallgehäuse ist der Kollektor und muss gegen einen geerdeten Kühlkörper isoliert werden. Die ältere Bezeichnung 2N2955 wird von den großen Herstellern nicht mehr gefertigt; onsemi und ST liefern MJ2955.",
     "PNP complement of the 2N3055 in the TO-3 metal can (TO-204AA): VCEO 60 V, IC 15 A, 115 W at 25 °C case temperature, hFE 20–70 at 4 A. Only base and emitter are wires – the metal case is the collector and must be insulated from a grounded heatsink. The older name 2N2955 is no longer made by the major manufacturers; onsemi and ST supply the MJ2955."],
@@ -2888,7 +2890,7 @@ const CHIPS = [
  f:{1:"Basis§Base",2:"Emitter§Emitter"}},
 {id:"2N7002",v:{n:"onsemi 2N7002L, 2V7002L (2N7002L/D Rev. 11)",q:"https://www.onsemi.com/download/data-sheet/pdf/2n7002l-d.pdf",d:"2026-12-03"},s:"mod",c:"fet",pk:"SOT-23",sym:"nmos",
  p:"G|S|D",
- tr:{vth:1.8,rds:3.2,vgs:5,id:0.115,vds:60,pd:0.225},
+ tr:{vth:1.8,rds:3.2,vgs:5,id:0.115,vds:60,pd:0.225,sp:{vth:2.008,k:0.059}},
  t:["N-Kanal-MOSFET 60 V, 115 mA","N-channel MOSFET 60 V, 115 mA"],
  d:["Kleinsignal-N-Kanal-Anreicherungs-MOSFET im SOT-23: VDS 60 V, ID 115 mA (onsemi; Diodes: 210 mA), VGS ±20 V, VGS(th) 1,0–2,5 V, RDS(on) max. 7,5 Ω bei 5 V und 10 V (typ. 3,2 Ω bei 5 V laut Diodes), Ptot 225 mW. Aufdruck „702“ (onsemi) bzw. „K72“ (Diodes). SMD-Gegenstück zum 2N7000.",
     "Small-signal N-channel enhancement MOSFET in SOT-23: VDS 60 V, ID 115 mA (onsemi; Diodes: 210 mA), VGS ±20 V, VGS(th) 1.0–2.5 V, RDS(on) max 7.5 Ω at 5 V and 10 V (typ 3.2 Ω at 5 V per Diodes), Ptot 225 mW. Marking “702” (onsemi) or “K72” (Diodes). SMD counterpart of the 2N7000."],
@@ -3161,7 +3163,7 @@ const CHIPS = [
 {id:"1N4148",s:"mod",c:"diode",pk:"DO-35",sym:"diode",
  v:{n:"Vishay 1N4148 (Dok. 81857, Rev. 1.6)",q:"https://www.vishay.com/docs/81857/1n4148.pdf",d:"2026-12-03"},
  p:"A|K",
- tr:{vf:0.75,if:0.01,ifmax:0.3,vr:100,trr:4e-9},
+ tr:{vf:0.75,if:0.01,ifmax:0.3,vr:100,trr:4e-9,sp:{is:2.682e-09,n:1.836,rs:0.5664}},
  f:{1:"Anode§Anode",2:"Kathode (Ring)§Cathode (band)"},
  t:["Schnelle Kleinsignaldiode","Fast small-signal diode"],
  d:["Die Standard-Kleinsignaldiode aus Silizium im Glasgehäuse DO-35: 100 V Sperrspannung (75 V dauernd), 300 mA Durchlassstrom, Durchlassspannung etwa 0,75 V bei 10 mA (max. 1 V), Sperrverzögerung max. 4 ns, Kapazität max. 4 pF. Elektrisch gleichwertig mit der älteren 1N914. Der schwarze Ring markiert die Kathode.",
@@ -3179,7 +3181,7 @@ const CHIPS = [
 {id:"1N4007",s:"mod",c:"diode",pk:"DO-41",sym:"diode",
  v:{n:"Vishay 1N4001 thru 1N4007 (Dok. 88503, Rev. 29-Apr-2020)",q:"https://www.vishay.com/docs/88503/1n4001.pdf",d:"2026-12-03"},
  p:"A|K",
- tr:{vf:0.92,if:1,ifmax:1,vr:1000,trr:2e-6},   // trr: Richtwert, im Datenblatt nicht angegeben (Standard-Gleichrichter)
+ tr:{vf:0.92,if:1,ifmax:1,vr:1000,trr:2e-6,sp:{is:1.44e-08,n:1.809,rs:0.0415}},   // trr: Richtwert, im Datenblatt nicht angegeben (Standard-Gleichrichter)
  f:{1:"Anode§Anode",2:"Kathode (Ring)§Cathode (band)"},
  t:["Gleichrichterdiode 1 A, 1000 V","1 A, 1000 V rectifier diode"],
  d:["Der Standard-Gleichrichter im Gehäuse DO-41: 1 A Dauerstrom, 30 A Stoßstrom (8,3 ms), Durchlassspannung etwa 0,9 V typ. (max. 1,1 V) bei 1 A. Die Reihe 1N4001 bis 1N4007 unterscheidet sich nur in der Sperrspannung: 50, 100, 200, 400, 600, 800 und 1000 V; meist nimmt man gleich die 1N4007. Langsame Standarddiode, nicht für Schaltregler. Der Ring markiert die Kathode.",
@@ -3188,7 +3190,7 @@ const CHIPS = [
 {id:"1N5408",s:"mod",c:"diode",pk:"DO-201AD",sym:"diode",
  v:{n:"Vishay 1N5400 thru 1N5408 (Dok. 88516, Rev. 19-Dec-2025)",q:"https://www.vishay.com/docs/88516/1n5400.pdf",d:"2026-12-03"},
  p:"A|K",
- tr:{vf:0.95,if:3,ifmax:3,vr:1000,trr:2e-6},   // trr: Richtwert, im Datenblatt nicht angegeben (Standard-Gleichrichter)
+ tr:{vf:0.95,if:3,ifmax:3,vr:1000,trr:2e-6,sp:{is:2.1e-06,n:2.343,rs:0.00678}},   // trr: Richtwert, im Datenblatt nicht angegeben (Standard-Gleichrichter)
  f:{1:"Anode§Anode",2:"Kathode (Ring)§Cathode (band)"},
  t:["Gleichrichterdiode 3 A, 1000 V","3 A, 1000 V rectifier diode"],
  d:["Der große Bruder der 1N4007 im dickeren Gehäuse DO-201AD: 3 A Dauerstrom, 200 A Stoßstrom, Durchlassspannung etwa 0,95 V typ. (max. 1,2 V) bei 3 A. Die Reihe 1N5400 bis 1N5408 deckt 50 bis 1000 V ab (1N5400 50 V, 1N5401 100 V, 1N5402 200 V, … 1N5406 600 V, 1N5407 800 V, 1N5408 1000 V). Langsame Standarddiode; der Ring markiert die Kathode.",
@@ -3224,7 +3226,7 @@ const CHIPS = [
 {id:"1N5822",s:"mod",c:"diode",pk:"DO-201AD",sym:"schottky",
  v:{n:"Vishay 1N5820, 1N5821, 1N5822 (Dok. 88526, Rev. 05-Apr-2019)",q:"https://www.vishay.com/docs/88526/1n5820.pdf",d:"2026-12-09"},
  p:"A|K",
- tr:{vf:0.525,if:3,ifmax:3,vr:40,trr:0},   // VF max 0,525 V @3 A (kein typ. in der Tabelle); Schottky: keine Sperrverzögerung angegeben
+ tr:{vf:0.525,if:3,ifmax:3,vr:40,trr:0,sp:{is:1.29e-05,n:1.217,rs:0.025}},   // VF max 0,525 V @3 A (kein typ. in der Tabelle); Schottky: keine Sperrverzögerung angegeben
  f:{1:"Anode§Anode",2:"Kathode (Ring)§Cathode (band)"},
  t:["Schottky-Gleichrichter 3 A, 40 V","3 A, 40 V Schottky rectifier"],
  d:["Schottkydiode im Gehäuse DO-201AD: 3 A Dauerstrom, 80 A Stoßstrom, Durchlassspannung höchstens 0,525 V bei 3 A (0,95 V bei 9,4 A). Die Reihe unterscheidet sich in der Sperrspannung: 1N5820 20 V, 1N5821 30 V, 1N5822 40 V. Sperrstrom bis 2 mA bei 25 °C, Sperrschicht bis 125 °C. Der Ring markiert die Kathode. Der große Bruder des 1N5819.",

@@ -885,18 +885,25 @@ CHIPS.forEach(c=>{const t=c.tr;if(!t||SIM[c.id])return;const A=Math.abs,lab=(de,
     c.an={VCC:[0,vmax,v0,"V",0,lab("Versorgung","Supply")],U:[0,Math.max(5,v0),0,"V",0,lab("Steuerspannung","Drive voltage")],
       RB:[100,1e6,1e4,"Ω",1,lab("RB (Basis)","RB (base)")],RL:[1,1e5,1e3,"Ω",1,lab("RL (Last)","RL (load)")]};
     const imax=A(t.ic)*1000;c.ao={IB:[0,imax/Math.max(10,t.hfe)*5,"mA",0,lab("IB","IB")],IC:[0,imax,"mA",0,lab("IC","IC")],VCE:[0,vmax,"V",0,lab("UCE","VCE")]};
-    // Arbeitspunkt = Schnittpunkt der Arbeitsgeraden IC = (VCC − UCE)/RL mit derselben Kennlinie wie im Diagramm
-    // (IC = min(hFE·IB, IC max) · min(1, UCE/(2·UCE(sat)))), per Bisektion – Punkt und Kurve passen so immer zusammen
-    SIM[c.id]={i:["VCC","U","RB","RL"],f:I=>{const ib=Math.max(0,(I.U-A(t.vbe||0.7))/I.RB),vs=A(t.vsat||0.2),i0=Math.min(t.hfe*ib,A(t.ic)),cur=u=>i0*Math.min(1,u/(2*vs));
-      let a=0,b=Math.max(0,I.VCC);for(let k=0;k<60;k++){const m=(a+b)/2;if(cur(m)<(I.VCC-m)/I.RL)a=m;else b=m}const u=(a+b)/2,ic=Math.max(0,(I.VCC-u)/I.RL);
+    // Kennlinie IC(IB, UCE) nach Ebers-Moll (Transportmodell, IB vorgegeben): IC = IB·ρ mit ρ = (x − 1 − 1/βR)/(x/βF + 1/βR),
+    // x = exp((UCE − vo − rc·IC)/UT); βF fällt mit dem Strom: βF = bf/(1 + IC/ik) (Hochstrom-Knick), Early-Effekt IC·(1 + UCE/va). Großsignal-Größen tr.sp = {bf, ik, br, rc, va, vo}
+    // aus dem Herstellermodell angepasst (tools/spice_check/fit.py); ohne sp: bf = hFE, ik = IC max, βR = 2, vo = 0 (Darlington 0,7 V) und rc so,
+    // dass UCE bei IC = IC max/10 und IB = IC/10 gleich UCE(sat) laut Datenblatt ist. Arbeitspunkt = Schnittpunkt mit der Arbeitsgeraden
+    // IC = (VCC − UCE)/RL per Bisektion – Punkt und Kurven im Diagramm folgen derselben Funktion
+    const UT=0.025852,sp=t.sp||{},icr=A(t.ic),bf=sp.bf||t.hfe,ik=sp.ik||icr,br=sp.br||2,vo=sp.vo??(t.hfe>=500?0.7:0),
+      rho=(v,be)=>v/UT>40?be:Math.max(0,(Math.exp(v/UT)-1-1/br)/(Math.exp(v/UT)/be+1/br)),
+      rc=sp.rc??Math.max(0,(A(t.vsat||0.2)-vo-UT*Math.log((1+11/br)/(1-10/(bf/1.1))))/(icr/10)),
+      va=sp.va||Infinity,icOf=(ib,u)=>{if(ib<=0||u<=0)return 0;const e=1+u/va;let a=0,b=bf*ib*e;for(let k=0;k<44;k++){const m=(a+b)/2;if(ib*rho(u-vo-rc*m,bf/(1+m/ik))*e>m)a=m;else b=m}return (a+b)/2};
+    SIM[c.id]={i:["VCC","U","RB","RL"],f:I=>{const ib=Math.max(0,(I.U-A(t.vbe||0.7))/I.RB);
+      let a=0,b=Math.max(0,I.VCC);for(let k=0;k<50;k++){const m=(a+b)/2;if(icOf(ib,m)<(I.VCC-m)/I.RL)a=m;else b=m}const u=(a+b)/2,ic=Math.max(0,(I.VCC-u)/I.RL);
       return {IB:ib*1000,IC:ib>0?ic*1000:0,VCE:ib>0?u:I.VCC}},
       // Stromfluss je Anschluss, positiv = in den Transistor hinein (npn: B, C hinein, E heraus; pnp umgekehrt)
       flow:o=>{const s=c.sym==="npn"?1:-1,ib=o.IB||0,ic=o.IC||0;return {B:s*ib,C:s*ic,E:-s*(ib+ic)}},
-      // Ausgangskennlinienfeld IC(UCE) für drei Basisströme (vereinfacht: IC = hFE·IB, im Sättigungsbereich linear bis 2·UCE(sat), ohne Early-Effekt),
+      // Ausgangskennlinienfeld IC(UCE) für drei Basisströme nach demselben Modell (ohne Early-Effekt),
       // Arbeitsgerade des Lastwiderstands und Arbeitspunkt
       chartTitle:["Ausgangskennlinienfeld IC(UCE)","Output characteristics IC(VCE)"],
-      chart:(el,val,out)=>{const ib=(out.IB||0)/1000,icm=A(t.ic),vs=A(t.vsat||0.2),ibn=ib>0?ib:Math.min(icm/t.hfe/2,(val.VCC-0.7)/1e4),xm=Math.max(2,val.VCC*1.1),
-        ym=Math.min(icm,Math.max(t.hfe*ibn*1.6,(out.IC||0)/1000*1.5))*1000,cv=f=>{const i=Math.min(t.hfe*ibn*f,icm);return [...Array(41)].map((_,k)=>{const u=xm*k/40;return [u,i*Math.min(1,u/(2*vs))*1000]})};
+      chart:(el,val,out)=>{const ib=(out.IB||0)/1000,icm=A(t.ic),ibn=ib>0?ib:Math.min(icm/t.hfe/2,(val.VCC-0.7)/1e4),xm=Math.max(2,val.VCC*1.1),
+        ym=Math.min(icm,Math.max(icOf(ibn*1.6,xm),(out.IC||0)/1000*1.5))*1000,cv=f=>[...Array(61)].map((_,k)=>{const u=xm*(k/60)**1.6;return [u,icOf(ibn*f,u)*1000]});
         plotXY(el,{xr:[0,xm],yr:[0,ym],xl:["UCE in V","VCE in V"],yl:["IC in mA","IC in mA"],id:c.id,
           // gesperrt (IB = 0): Kennlinie IB = 0 (auf der Achse) hervorheben, die Beispielkurven blass – Arbeitspunkt liegt dann bei IC = 0
           curves:[...[0.5,1,1.5].map(f=>({pts:cv(f),on:ib>0&&f===1,label:[`IB = ${+(ibn*f*1000).toPrecision(2)} mA`.replace(".",","),`IB = ${+(ibn*f*1000).toPrecision(2)} mA`]})),
@@ -908,7 +915,8 @@ CHIPS.forEach(c=>{const t=c.tr;if(!t||SIM[c.id])return;const A=Math.abs,lab=(de,
     // Quadratisches MOSFET-Modell (Shichman-Hodges): ID = K·(2·(UGS−Vth)·UDS − UDS²) im Widerstandsbereich, K·(UGS−Vth)² im Abschnürbereich,
     // höchstens ID max; K aus RDS(on) bei der Datenblatt-Gatespannung: RDS(on) = 1/(2K·(UGS−Vth)) → K = 1/(2·RDS(on)·(UGS−Vth)).
     // Arbeitspunkt mit Last RL: UDS so, dass UDD − ID(UDS)·RL = UDS (Bisektion)
-    const vth=A(t.vth),K=1/(2*A(t.rds)*Math.max(0.5,vg-vth)),idf=(u,d)=>{const o=u-vth;if(o<=0)return 0;return Math.min(d<o?K*(2*o*d-d*d):K*o*o,A(t.id))};
+    // tr.sp = {vth, k}: aus dem Herstellermodell angepasst (tools/spice_check/fit.py), sonst aus Vth und RDS(on) des Datenblatts
+    const vth=t.sp?t.sp.vth:A(t.vth),K=t.sp?t.sp.k:1/(2*A(t.rds)*Math.max(0.5,vg-vth)),idf=(u,d)=>{const o=u-vth;if(o<=0)return 0;return Math.min(d<o?K*(2*o*d-d*d):K*o*o,A(t.id))};
     SIM[c.id]={i:["VDD","UGS","RL"],f:I=>{if(I.UGS<=vth)return {ID:0,VDS:I.VDD};let a=0,b=I.VDD;
       for(let k=0;k<60;k++){const m=(a+b)/2;if(I.VDD-idf(I.UGS,m)*I.RL>m)a=m;else b=m}const d=(a+b)/2;return {ID:idf(I.UGS,d)*1000,VDS:d}},
       // Stromfluss: n-Kanal Drain hinein, Source heraus; p-Kanal umgekehrt; Gate stromlos
@@ -931,7 +939,8 @@ CHIPS.forEach(c=>{const t=c.tr;if(!t||SIM[c.id])return;const A=Math.abs,lab=(de,
     c.an={U:[-vr,24,u0,"V",0,lab("Quelle U (+ Durchlass, − Sperrrichtung)","Source U (+ forward, − reverse)")],
       RS:[10,1e5,zen?Math.round((-u0-vz)/izt):1e3,"Ω",1,lab("RS (Vorwiderstand)","RS (series)")]};
     c.ao={I:[-(zen?izm:fm/10)*1000,fm*1000,"mA",0,lab("Strom (+ Durchlass, − Sperr)","Current (+ forward, − reverse)")],UD:[-vr,1.5,"V",0,lab("Spannung Anode–Kathode","Voltage anode–cathode")]};
-    const vf=i=>i>0?Math.max(0,t.vf+0.05*Math.log(i/(t.if||0.01))):0,uz=i=>v0+zz*i;
+    // Durchlass mit Bahnwiderstand, wenn tr.sp = {is, n, rs} aus dem Herstellermodell angepasst ist (tools/spice_check/fit.py): UF = n·UT·ln(1 + I/IS) + rs·I
+    const ds=t.sp,vf=i=>i>0?(ds?ds.n*0.025852*Math.log(1+i/ds.is)+ds.rs*i:Math.max(0,t.vf+0.05*Math.log(i/(t.if||0.01)))):0,uz=i=>v0+zz*i;
     const op=I=>{if(I.U>=0){let i=0;for(let k=0;k<60;k++)i=Math.max(0,(I.U-vf(Math.max(i,1e-9)))/I.RS);i=Math.min(i,fm);return [i,I.U>0?Math.min(I.U,vf(Math.max(i,1e-9))):0]}
       if(zen){const i=Math.min(Math.max(0,(-I.U-v0)/(I.RS+zz)),izm);return i>0?[-i,-uz(i)]:[0,I.U]}return [0,I.U]};
     SIM[c.id]={i:["U","RS"],chartTitle:["Kennlinie (Durchlass und Sperrrichtung) mit Arbeitsgerade","Characteristic (forward and reverse) with load line"],

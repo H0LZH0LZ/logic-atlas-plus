@@ -16,14 +16,17 @@ P={ # id: (modelldatei, Instanzzeile mit {c},{b},{e} bzw. {d},{g},{s} bzw. {a},{
  "TIP120":("tip120.lib","X1 {c} {b} {e} tip120"),"TIP125":("tip125.lib","X1 {c} {b} {e} tip125"),
  "2N3055":("2n3055.lib","Q1 {c} {b} {e} Q2n3055"),"MJ2955":("mj2955.lib","Q1 {c} {b} {e} Qmj2955"),
  "2N7002":("2n7002.lib","X1 {d} {g} {s} F2N7002"),
- "1N4148":("1n4148.lib","X1 {a} {k} 1N4148WT"),"1N5819":("1n5819.lib","D1 {a} {k} D1n5819")}
+ "1N4148":(None,"D1 {a} {k} D1N4148"),"1N5819":("1n5819.lib","D1 {a} {k} D1n5819"),
+ "1N4007":("1n4007.lib","D1 {a} {k} d1n4007"),"1N5408":("1n5408.lib","D1 {a} {k} d1n5408"),"1N5822":("1n5822.lib","X1 {a} {k} d1n5822")}
+VISHAY={"1n4007.lib":"https://www.vishay.com/docs/89789/1n4007.txt","1n5408.lib":"https://www.vishay.com/docs/88001/1n5408.txt","1n5822.lib":"https://www.vishay.com/docs/88003/1n5822.txt"}
 GEN={"2N2222":".model Q2N2222 NPN(Is=14.34f Xti=3 Eg=1.11 Vaf=74.03 Bf=255.9 Ne=1.307 Ise=14.34f Ikf=.2847 Xtb=1.5 Br=6.092 Nc=2 Isc=0 Ikr=0 Rc=1 Cjc=7.306p Mjc=.3416 Vjc=.75 Fc=.5 Cje=22.01p Mje=.377 Vje=.75 Tr=46.91n Tf=411.1p Itf=.6 Vtf=1.7 Xtf=3 Rb=10)"}
 # Modelle ohne Datei: allgemeine Modelle aus BetterSPICE (crates/bs-models/data/generic.lib)
+GEN["1N4148"]=".model D1N4148 D(Is=2.682n N=1.836 Rs=.5664 Ikf=44.17m Xti=3 Eg=1.11 Cjo=4p M=.3333 Vj=.5 Fc=.5 Isr=1.565n Nr=2 Bv=100 Ibv=100u Tt=11.54n)"   # onsemi 1N4148WT ist nur auf Leckstrom/Kapazität abgestimmt
 GEN["2N2907"]=".model Q2N2907A PNP(Is=650.6E-18 Xti=3 Eg=1.11 Vaf=115.7 Bf=231.7 Ne=1.829 Ise=54.81f Ikf=1.079 Xtb=1.5 Br=3.563 Nc=2 Isc=0 Ikr=0 Rc=.715 Cjc=14.76p Mjc=.5383 Vjc=.75 Fc=.5 Cje=19.82p Mje=.3357 Vje=.75 Tr=111.3n Tf=603.7p Itf=.65 Vtf=5 Xtf=1.7 Rb=10)"
 def lib(f,name,id):
     if not f: return GEN[id]
     p=os.path.join(M,f)
-    if not os.path.exists(p): urllib.request.urlretrieve("https://www.onsemi.com/download/models/lib/"+f,p)
+    if not os.path.exists(p): urllib.request.urlretrieve(VISHAY.get(f,"https://www.onsemi.com/download/models/lib/"+f),p)
     return open(p,errors='ignore').read()
 def run(net):
     open(os.path.join(T,'c.cir'),'w').write(net)

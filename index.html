@@ -518,6 +518,7 @@ h2.coll::before,.doc h3.coll::before{display:none!important}
 <section class="tiles">
  <a class="row" href="https://github.com/H0LZH0LZ/LogicAtlas" target="_blank" rel="noopener"><span>GitHub<span class="note"><span data-l="de">Quelltext und Änderungsverlauf der Seite</span><span data-l="en">Source code and change history of the site</span></span></span><span>↗</span></a>
  <a class="row" href="https://everycircuit.com/gallery" target="_blank" rel="noopener"><span>EveryCircuit<span class="note"><span data-l="de">Schaltungen im Browser simulieren – Vorbild für die Simulation</span><span data-l="en">Simulate circuits in the browser – the model for the simulation</span></span></span><span>↗</span></a>
+ <a class="row" href="https://github.com/arwidcool/BetterSPICE" target="_blank" rel="noopener"><span>BetterSPICE<span class="note"><span data-l="de">SPICE-Simulator im Browser und als Desktop-App (ngspice-Modelle, Herstellermodelle) – zum genauen Nachrechnen; online unter app.bspicesim.com</span><span data-l="en">SPICE simulator in the browser and as a desktop app (ngspice models, vendor models) – for exact calculations; online at app.bspicesim.com</span></span></span><span>↗</span></a>
  <a class="row" href="https://fritzing.org" target="_blank" rel="noopener"><span>Fritzing<span class="note"><span data-l="de">Schaltungen auf Steckbrett, Schaltplan und Platine entwerfen – Quelle der meisten Board-Grafiken</span><span data-l="en">Design circuits on breadboard, schematic and PCB – source of most board drawings</span></span></span><span>↗</span></a>
  <a class="row" href="https://www.youtube.com/playlist?list=PLvOlSehNtuHv268f0mW5m1t_hq_RVGRSA" target="_blank" rel="noopener"><span>EEVblog Jellybean Components<span class="note"><span data-l="de">Videoreihe über bewährte Standardbauteile – Anregung für die Auswahl</span><span data-l="en">Video series on tried-and-tested standard parts – inspiration for the selection</span></span></span><span>↗</span></a>
 </section>
@@ -8800,7 +8801,7 @@ const snap=(v,list,k=0)=>{if(!(v>0))return v;const d=list[0]>=100?100:10;let e=M
 // ───────────── Neue Version automatisch laden: build.py schreibt den Inhalts-Hash in BUILD und in version.json. Die Seite fragt
 // regelmäßig (und beim Zurückkehren in den Tab) nach; ist eine neue Version online, merkt sie sich die Leseposition (oberstes sichtbares
 // Element mit id und dessen Abstand), lädt neu und springt nach dem Laden wieder an dieselbe Stelle.
-{const BUILD="62434bf6a0b6",RKEY=KEY+"restore",hdr=()=>document.querySelector("h1")?.getBoundingClientRect().bottom||0;
+{const BUILD="fcce8233c714",RKEY=KEY+"restore",hdr=()=>document.querySelector("h1")?.getBoundingClientRect().bottom||0;
  const anchor=()=>{const lim=hdr()+4;let best=null;
    for(const e of document.querySelectorAll("article.chip[id],h2[id],h3[id],.xcalc[id],.grp[id]")){if(!e.offsetParent)continue;const r=e.getBoundingClientRect();
      if(r.bottom>lim){best={id:e.id,off:r.top};break}}return best};

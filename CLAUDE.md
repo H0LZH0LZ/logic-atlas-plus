@@ -81,7 +81,6 @@ Nach jeder Änderung in `src/`: `python3 src/build.py`, dann `index.html` und `v
 - Symbole: Deutsch DIN EN 60617 (Rechteck), Englisch ANSI/IEEE Std 91 (Kennform) – beides in `gateBox()`.
   Ausnahme eigene Innenschaltungen (`DRAW`, z. B. 555): wie das Blockschaltbild im Hersteller-Datenblatt (TI
   „Simplified Schematic“), Komparatoren als gleich große Operationsverstärker-Dreiecke mit + und −, Treiber als Dreieck; keine Leitung durch Pinbeschriftungen; Widerstände DE Rechteck, EN Zickzack.
-- Keine externen Quellen außer Google Fonts, keine Frameworks.
 
 ## Arbeitsweise
 - Commit-Messages auf Deutsch. **Keine Links zu Claude-Sitzungen in Commits, Dateien oder PR-Texten.**
